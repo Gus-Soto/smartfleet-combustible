@@ -190,8 +190,11 @@
     .mini-kpis span { display: block; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
     .mini-kpis b { font-size: 18px; }
 
-    footer { color: var(--text-3); font-size: 12px; padding: 18px 0 32px; border-top: 1px solid var(--border); margin-top: 10px; }
-    footer p { margin: 4px 0; }
+    footer { padding: 24px 0 20px; }
+    /* los dos logos están hechos para fondo oscuro: mismo tono que el fondo del de AXIA */
+    .marcas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 32px; background: #32404f; border-radius: 10px; padding: 6px 16px; }
+    .marcas img { display: block; }
+    .marcas img + img { box-sizing: content-box; border-left: 1px solid rgb(255 255 255 / .2); padding-left: 32px; }
     .hidden { display: none !important; }
     .empty { color: var(--text-3); padding: 18px 0; text-align: center; }
 
@@ -367,7 +370,12 @@
       </div>
     </section>
 
-    <footer id="footer"></footer>
+    <footer>
+      <div class="marcas">
+        <img src="img/axia.png" width="130" height="104" alt="AXIA Solutions">
+        <img src="img/smartfleet.png" width="117" height="76" alt="SmartFleet. Controlá tu flota. Bajá el gasto invisible. Decidí con datos.">
+      </div>
+    </footer>
   </main>
 
   <div class="modal-bg" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
@@ -649,7 +657,6 @@
     if (S.tab === 'resumen') renderResumen(P);
     if (S.tab === 'equipos') renderEquipos(P);
     if (S.tab === 'calidad') renderCalidad(P);
-    renderFooter();
   }
 
   function renderSync() {
@@ -1108,14 +1115,6 @@
           <td class="r num">${fmt(r[4], 1)}</td><td class="r num">${fmt(r[5], 1)}</td><td class="r num">${fmt(v, 2)}</td><td class="r num muted">${fmt(e.media, 1)}</td>
           <td><span class="pill warn">${why}</span></td><td>${linkHtml('boleta', r[8], 'Ver boleta')}</td></tr>`; }).join('') ||
         '<tr><td colspan="9" class="empty">Sin boletas atípicas en el período</td></tr>') + '</tbody>';
-  }
-
-  function renderFooter() {
-    const D = S.data, p = D.params;
-    $('footer').innerHTML = `
-      <p><b>Fuente:</b> ${esc(D.metadata.fuente)} · ${fmt(D.metadata.totalRegistros)} boletas desde el ${fmtDayY(D.metadata.fechaMin)}.</p>
-      <p><b>Lt/Hr</b> = litros ÷ horas trabajadas, sumando solo boletas con horas &gt; 0 y sin error de lectura. Las horas son las transcurridas desde la carga anterior del equipo.</p>
-      <p><b>Mediana</b> = mediana del Lt/Hr de las boletas válidas de cada equipo (mínimo 3). <b>Desviación</b> = Lt/Hr ÷ mediana − 1. <b>Exceso</b> = litros − mediana × horas, en boletas cuyo Lt/Hr supera la mediana en más de 10%. <b>Costo</b> = litros × ₡${fmt(p.precioDieselCRC)} ÷ TC ₡${fmt(p.tipoCambio)} = US$${fmt(p.precioDieselUSD, 2)}/L.</p>`;
   }
 
   // ---------- Eventos ----------
