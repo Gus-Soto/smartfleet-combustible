@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -212,6 +212,21 @@
       .rank-row > :nth-child(4) { display: none; }
       .filters { position: static; }
       select { max-width: 100%; }
+    }
+  </style>
+
+  <style>
+    @media (max-width: 767px) {
+      header, .filters { position: static !important; }
+      .head-row { gap: 12px; padding-bottom: 20px !important; }
+      .head-right { margin-left: 0 !important; width: 100%; }
+      .filter-row { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; }
+      .filter-row .field { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 4px; margin-left: 0 !important; width: 100%; }
+      .filter-row select, .filter-row input[type="search"] { width: 100% !important; max-width: none !important; min-width: 0 !important; font-size: 16px; }
+      .filter-row .seg { display: flex; width: 100%; }
+      .filter-row .seg button { flex: 1; }
+      .filter-row .spacer { display: none; }
+      .filter-row .icon-btn, .filter-row .link-btn { align-self: flex-start; }
     }
   </style>
 </head>
@@ -1182,8 +1197,8 @@
   $('theme-btn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
   $('reload-btn').addEventListener('click', () => load(false, true));
 
-  let savedTheme = 'dark';
-  try { savedTheme = localStorage.getItem('combustible-tema') || 'dark'; } catch (_) {}
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('combustible-tema') || 'light'; } catch (_) {}
   applyTheme(savedTheme);
   load(true);
   // Recarga silenciosa: los datos se refrescan cada 3 h; revisar cada 15 min si hay nuevos.
