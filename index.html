@@ -524,6 +524,8 @@
   function detailUrl(kind, recId) {
     const p = S.data.params, l = p.links && p.links[kind];
     if (!l || !recId) return null;
+    // El equipo abre su ficha en Gestión de Equipos (el prefijo YxKh5 es del elemento de esa página).
+    if (kind === 'equipo') return `${p.airtableBase}pagYIyvmxlYK3E9i5?YxKh5%3Aequipo=${encodeURIComponent(recId)}`;
     const payload = btoa(JSON.stringify({ pageId: l.detail, rowId: recId, showComments: false, queryOriginHint: null }));
     return `${p.airtableBase}${l.page}?detail=${encodeURIComponent(payload)}`;
   }
