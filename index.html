@@ -562,8 +562,10 @@
       if (!data.rows) throw new Error('Formato de datos antiguo: correr sync_data.mjs');
       if (!initial && !forceRefresh && S.data && data.metadata.generatedAt === S.data.metadata.generatedAt) { renderSync(); return; }
       S.data = data;
-      computePartialMonths();
       computeMedianas();
+      recortarPorFinca(); // después de las medianas: la referencia de cada equipo usa todo su historial
+      if (!S.data.rows.length) throw new Error('no hay boletas para su finca');
+      computePartialMonths();
       if (initial) pickDefaultPeriod();
       fillFilterOptions();
       renderAll();
@@ -578,6 +580,14 @@
         reloadBtn.style.opacity = '1';
       }
     }
+  }
+
+  // Gerentes de finca: SmartFleet abre la página con «?finca=…» y aquí se recortan las boletas.
+  // Es un filtro de pantalla, no una medida de seguridad.
+  const FINCAS_PERMITIDAS = new URLSearchParams(location.search).getAll('finca');
+  function recortarPorFinca() {
+    if (!FINCAS_PERMITIDAS.length) return;
+    S.data.rows = S.data.rows.filter(r => FINCAS_PERMITIDAS.includes(S.data.fincas[r[2]]));
   }
 
   // Mediana por equipo del Lt/Hr de cada boleta válida (horas > 0, sin error de lectura, litros > 0).
@@ -649,11 +659,12 @@
     const marcas = uniq(pool.filter(e => (!S.f.labor || e.labor === S.f.labor) && (!S.f.tipo || e.tipo === S.f.tipo) && (!S.f.modelo || e.modelo === S.f.modelo)).map(e => e.marca));
     const modelos = uniq(pool.filter(e => (!S.f.labor || e.labor === S.f.labor) && (!S.f.tipo || e.tipo === S.f.tipo) && (!S.f.marca || e.marca === S.f.marca)).map(e => e.modelo));
     const labores = uniq(pool.filter(e => (!S.f.tipo || e.tipo === S.f.tipo) && (!S.f.marca || e.marca === S.f.marca) && (!S.f.modelo || e.modelo === S.f.modelo)).map(e => e.labor));
-    const fincas = uniq(D.fincas);
+    const fincas = uniq(FINCAS_PERMITIDAS.length ? D.fincas.filter(x => FINCAS_PERMITIDAS.includes(x)) : D.fincas);
     const fill = (id, list, val, all) => {
       $(id).innerHTML = `<option value="">${all}</option>` + list.map(v => `<option ${v === val ? 'selected' : ''}>${esc(v)}</option>`).join('');
     };
     fill('f-finca', fincas, S.f.finca, 'Todas');
+    if (FINCAS_PERMITIDAS.length && fincas.length === 1) $('f-finca').innerHTML = `<option value="">${esc(fincas[0])}</option>`;
     fill('f-labor', labores, S.f.labor, 'Todas');
     fill('f-tipo', tipos, S.f.tipo, 'Todos');
     fill('f-marca', marcas, S.f.marca, 'Todas');
